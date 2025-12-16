@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Workout Planner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f5f5f5;
+      font-size: 15px;
+    }
+    .page {
+      max-width: 1200px;
+      margin: 24px auto;
+      background: #fff;
+      border-radius: 10px;
+      padding: 26px 28px 36px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+    .sub {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 24px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 18px 20px 22px;
+      background: #fafafa;
+    }
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    .panel small {
+      display: block;
+      color: #777;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .week-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .week-row-label {
+      width: 95px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .week-row input {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 5px;
+      border: 1px solid #c5c5c5;
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #777;
+    }
+    button.small {
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+      background: #eee;
+      cursor: pointer;
+    }
+
+    .today-header {
+      margin-bottom: 12px;
+      font-size: 15px;
+      color: #555;
+    }
+    .today-header strong {
+      font-size: 16px;
+    }
+    .today-header select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 10px;
+      font-size: 14px;
+      border-radius: 5px;
+      border: 1px solid #c5c5c5;
+      background: #fff;
+    }
+
+    .today-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      margin-top: 12px;
+      font-size: 17px;
+    }
+    .today-sub {
+      font-size: 13px;
+      font-style: italic;
+      color: #777;
+      margin-bottom: 12px;
+    }
+
+    .exercise-card {
+      border-radius: 7px;
+      border: 1px solid #ddd;
+      background: #fff;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .exercise-main {
+      font-size: 14px;
+    }
+    .exercise-name {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .exercise-sets {
+      font-size: 13px;
+      color: #444;
+      margin-bottom: 3px;
+    }
+    .exercise-similar {
+      font-size: 12px;
+      color: #777;
+    }
+    .exercise-actions button {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+      background: #eee;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 8px;
+    }
+    .action-row button {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 5px;
+      border: 1px solid #888;
+      background: #e5e5e5;
+      cursor: pointer;
+    }
+
+    .recently {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #555;
+    }
+    .recent-list {
+      font-size: 12px;
+      margin-top: 4px;
+      color: #666;
+    }
+
+    .finisher-title {
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-size: 15px;
+      color: #444;
+      border-top: 1px dashed #ccc;
+      padding-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Daily Workout Planner</h1>
+    <div class="sub">All data is stored locally in this browser.</div>
+
+    <div class="layout">
+      <!-- LEFT: weekly plan -->
+      <div class="panel">
+        <h2>Weekly Plan</h2>
+        <small>
+          Set what each day is. These are just labels / default focus; exercises are on the right.
+        </small>
+
+        <div class="week-row">
+          <div class="week-row-label">Monday</div>
+          <input type="text" id="label-Monday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Tuesday</div>
+          <input type="text" id="label-Tuesday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Wednesday</div>
+          <input type="text" id="label-Wednesday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Thursday</div>
+          <input type="text" id="label-Thursday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Friday</div>
+          <input type="text" id="label-Friday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Saturday</div>
+          <input type="text" id="label-Saturday" />
+        </div>
+        <div class="week-row">
+          <div class="week-row-label">Sunday</div>
+          <input type="text" id="label-Sunday" />
+        </div>
+
+        <button class="small" id="reset-example">Reset to example split</button>
+        <div class="note">
+          Example split uses things you mentioned: chest press, rows, lat pulldown, curls, Roman 300,
+          Russian twists, hanging knee raises, dip bar, banded abs, ride / active, etc.
+        </div>
+      </div>
+
+      <!-- RIGHT: today -->
+      <div class="panel">
+        <div class="today-header">
+          <strong>Today</strong><br />
+          You can change the day manually below, but it defaults to whatever today is on this computer.
+          <label style="display:block; margin-top:8px;">
+            Day to view
+            <select id="day-select"></select>
+          </label>
+        </div>
+
+        <div id="today-title" class="today-title"></div>
+        <div id="today-sub" class="today-sub"></div>
+
+        <div id="exercise-list"></div>
+
+        <div class="action-row">
+          <button id="shuffle-all">Shuffle similar for all</button>
+          <button id="mark-done">Mark today as done</button>
+        </div>
+
+        <div class="recently">
+          <strong>Recently completed:</strong>
+          <div id="recent-list" class="recent-list">
+            No completed days yet. Hit "Mark today as done" when you finish.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Storage keys -------------------------------------------------------
+
+    const STORAGE_KEY_LABELS = "dw_workout_labels_v1";
+    const STORAGE_KEY_RECENT = "dw_workout_recent_v1";
+    const STORAGE_KEY_LASTDAY = "dw_workout_lastday_v1";
+
+    // Default labels
+    const defaultLabels = {
+      Monday: "Back & Biceps",
+      Tuesday: "Chest & Triceps",
+      Wednesday: "Legs",
+      Thursday: "Shoulders & Core",
+      Friday: "Full Body / Conditioning",
+      Saturday: "Optional Ride / Active",
+      Sunday: "Rest / Light Core"
+    };
+
+    // Workout plan with main + finisher for each day
+    const workoutPlan = {
+      Monday: {
+        quote: "Back & Bi day: build the winch that yanks your bike out of the mud.",
+        exercises: [
+          {
+            name: "Cable Row",
+            setsReps: "3–4 sets × 8–12 reps",
+            similar: "One-arm Dumbbell Row, Bent-over Barbell Row"
+          },
+          {
+            name: "Lat Pulldown",
+            setsReps: "3–4 sets × 8–12 reps",
+            similar: "Neutral-grip Pulldown, Wide-grip Pulldown"
+          },
+          {
+            name: "Pull-ups / Assisted Pull-ups",
+            setsReps: "3 sets × max quality reps",
+            similar: "Band-assisted Pull-ups, Neutral-grip Pull-ups, Inverted Rows"
+          },
+          {
+            name: "Bicep Curl (Standing DB)",
+            setsReps: "3–4 sets × 10–12 reps",
+            similar: "Alternating DB Curl, Hammer Curl, Cable Curl"
+          }
+        ],
+        finisher: [
+          {
+            name: "Dead Hang",
+            setsReps: "1 set × max time",
+            similar: "Farmer Carry, Towel Pull-ups, Grip Trainer Holds"
+          },
+          {
+            name: "Face Pulls",
+            setsReps: "2–3 sets × 12–15 reps",
+            similar: "Band Pull-aparts, Rear Delt Flyes"
+          }
+        ]
+      },
+      Tuesday: {
+        quote: "Chest & Tris: press hard now so pushing a stuck quad feels easy later.",
+        exercises: [
+          {
+            name: "Chest Press (Machine or DB)",
+            setsReps: "3–4 sets × 8–12 reps",
+            similar: "Barbell Bench Press, Push-ups"
+          },
+          {
+            name: "Incline Chest Press",
+            setsReps: "3 sets × 8–12 reps",
+            similar: "Incline DB Press, Low-to-high Cable Flyes"
+          },
+          {
+            name: "Dips (Dip Bar or Bench Dips)",
+            setsReps: "3 sets × 8–12 reps",
+            similar: "Assisted Dips, Close-grip Push-ups"
+          },
+          {
+            name: "Tricep Pushdown",
+            setsReps: "3 sets × 10–15 reps",
+            similar: "Overhead Rope Extension, Skull Crushers"
+          }
+        ],
+        finisher: [
+          {
+            name: "Push-up Finisher",
+            setsReps: "1–2 sets × near failure",
+            similar: "Incline Push-ups, Close-grip Push-ups, Diamond Push-ups"
+          },
+          {
+            name: "Plank",
+            setsReps: "2 sets × 30–45 seconds",
+            similar: "High Plank Shoulder Taps, Dead Bug, Hollow Hold"
+          }
+        ]
+      },
+      Wednesday: {
+        quote: "Leg day: build the suspension your bike wishes it had.",
+        exercises: [
+          {
+            name: "Squats / Hinge Variation",
+            setsReps: "3–4 sets × 6–10 reps",
+            similar: "Goblet Squat, Deadlift, Romanian Deadlift"
+          },
+          {
+            name: "Leg Press / Step-ups",
+            setsReps: "3 sets × 10–12 reps",
+            similar: "Lunges, Bulgarian Split Squats"
+          },
+          {
+            name: "Leg Curl / Hamstring Work",
+            setsReps: "3 sets × 10–15 reps",
+            similar: "Romanian Deadlift, Good Mornings"
+          },
+          {
+            name: "Calf Raises",
+            setsReps: "3–4 sets × 12–20 reps",
+            similar: "Single-leg Calf Raises, Seated Calf Raise"
+          }
+        ],
+        finisher: [
+          {
+            name: "Reverse Lunges",
+            setsReps: "2–3 sets × 8–10 reps per leg",
+            similar: "Walking Lunges, Split Squats, Step-back Lunges"
+          },
+          {
+            name: "Glute Bridge / Hip Thrust",
+            setsReps: "2–3 sets × 10–12 reps",
+            similar: "Barbell Hip Thrust, Single-leg Glute Bridge"
+          }
+        ]
+      },
+      Thursday: {
+        quote: "Shoulders & core: keep you upright when the trail tries to throw you off.",
+        exercises: [
+          {
+            name: "Overhead Press",
+            setsReps: "3 sets × 8–12 reps",
+            similar: "Seated DB Press, Arnold Press"
+          },
+          {
+            name: "Lateral Raises",
+            setsReps: "3 sets × 12–15 reps",
+            similar: "Cable Laterals, Upright Row (light)"
+          },
+          {
+            name: "Hanging Knee Raises",
+            setsReps: "3 sets × 10–15 reps",
+            similar: "Hanging Leg Raises, Captain’s Chair Raises"
+          },
+          {
+            name: "Russian Twists",
+            setsReps: "3 sets × 16–24 total twists",
+            similar: "Cable Woodchoppers, Heel Taps"
+          }
+        ],
+        finisher: [
+          {
+            name: "Banded Ab Press-Out (Pallof-style)",
+            setsReps: "3 sets × 10–15 presses / side",
+            similar: "Cable Pallof Press, Anti-rotation Holds"
+          },
+          {
+            name: "Roman 300 (Crunch Variations)",
+            setsReps: "Roman 300 goal: 300 total reps",
+            similar: "Crunches, Sit-ups, Bicycle Crunches"
+          }
+        ]
+      },
+      Friday: {
+        quote: "Full body Friday: pretend you’re wrestling the whole track into submission.",
+        exercises: [
+          {
+            name: "Compound Lift (Squat / Deadlift / Press)",
+            setsReps: "3–4 sets × 5–8 reps",
+            similar: "Front Squat, Hex-bar Deadlift"
+          },
+          {
+            name: "Row or Pull Variant",
+            setsReps: "3 sets × 8–12 reps",
+            similar: "Cable Row, Barbell Row, Pull-ups"
+          },
+          {
+            name: "Push Variant",
+            setsReps: "3 sets × 8–12 reps",
+            similar: "Bench Press, Push-ups, Dips"
+          }
+        ],
+        finisher: [
+          {
+            name: "Conditioning Finisher",
+            setsReps: "5–10 minutes",
+            similar: "Bike Sprints, Battle Ropes, Sled Push"
+          },
+          {
+            name: "Farmer Carry",
+            setsReps: "3–4 trips × 20–40 ft",
+            similar: "Suitcase Carry, Dead Hang"
+          },
+          {
+            name: "Core Finisher",
+            setsReps: "2 sets × 30–45 seconds",
+            similar: "Plank, Hollow Hold, Dead Bug"
+          }
+        ]
+      },
+      Saturday: {
+        quote: "Active day: ride, walk, move — just don’t be a couch ornament.",
+        exercises: [
+          {
+            name: "Ride / Bike / Walk",
+            setsReps: "20–40 minutes steady or intervals",
+            similar: "Hiking, Light Jog, Easy Trail Ride"
+          }
+        ],
+        finisher: [
+          {
+            name: "Light Core (Optional)",
+            setsReps: "2–3 core movements × 2–3 rounds",
+            similar: "Planks, Dead Bugs, Side Planks"
+          },
+          {
+            name: "Mobility",
+            setsReps: "10–15 minutes",
+            similar: "Stretching, Foam Rolling"
+          }
+        ]
+      },
+      Sunday: {
+        quote: "Rest day: recharge the engine, not just the phone.",
+        exercises: [
+          {
+            name: "Rest / Recovery",
+            setsReps: "No structured sets — focus on chilling",
+            similar: "Light walk, Easy stretching"
+          }
+        ],
+        finisher: [
+          {
+            name: "Light Core / Mobility",
+            setsReps: "Optional: 2–3 light movements",
+            similar: "Bird Dogs, Gentle Hip Mobility"
+          }
+        ]
+      }
+    };
+
+    const daysOrdered = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
+
+    // --- Storage helpers ----------------------------------------------------
+
+    function loadLabels() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_LABELS);
+        if (!stored) return { ...defaultLabels };
+        const parsed = JSON.parse(stored);
+        return { ...defaultLabels, ...parsed };
+      } catch (e) {
+        return { ...defaultLabels };
+      }
+    }
+
+    function saveLabels(labels) {
+      localStorage.setItem(STORAGE_KEY_LABELS, JSON.stringify(labels));
+    }
+
+    function loadRecent() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_RECENT);
+        if (!stored) return [];
+      ﻿  return JSON.parse(stored);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecent(list) {
+      localStorage.setItem(STORAGE_KEY_RECENT, JSON.stringify(list));
+    }
+
+    // --- UI elements --------------------------------------------------------
+
+    const labelInputs = {};
+    const daySelect = document.getElementById("day-select");
+    const todayTitleEl = document.getElementById("today-title");
+    const todaySubEl = document.getElementById("today-sub");
+    const exerciseListEl = document.getElementById("exercise-list");
+    const resetExampleBtn = document.getElementById("reset-example");
+    const shuffleAllBtn = document.getElementById("shuffle-all");
+    const markDoneBtn = document.getElementById("mark-done");
+    const recentListEl = document.getElementById("recent-list");
+
+    let labels = loadLabels();
+    let recentCompleted = loadRecent();
+
+    // Fill label inputs
+    daysOrdered.forEach((day) => {
+      const input = document.getElementById("label-" + day);
+      if (!input) return;
+      input.value = labels[day] || defaultLabels[day] || "";
+      labelInputs[day] = input;
+      input.addEventListener("input", () => {
+        labels[day] = input.value;
+        saveLabels(labels);
+        rebuildDaySelect();
+        renderCurrentDay();
+      });
+    });
+
+    function rebuildDaySelect() {
+      const current = daySelect.value;
+      daySelect.innerHTML = "";
+      daysOrdered.forEach((day) => {
+        const opt = document.createElement("option");
+        const label = labels[day] || defaultLabels[day] || "";
+        opt.value = day;
+        opt.textContent = label ? `${day} – ${label}` : day;
+        daySelect.appendChild(opt);
+      });
+      if (current && daysOrdered.includes(current)) {
+        daySelect.value = current;
+      }
+    }
+
+    function guessTodayDay() {
+      const jsDay = new Date().getDay(); // 0=Sun...
+      const mapping = {
+        1: "Monday",
+        2: "Tuesday",
+        3: "Wednesday",
+        4: "Thursday",
+        5: "Friday",
+        6: "Saturday",
+        0: "Sunday"
+      };
+      return mapping[jsDay] || "Monday";
+    }
+
+    function renderCurrentDay() {
+      const day = daySelect.value || "Monday";
+      const label = labels[day] || defaultLabels[day] || "";
+      const info = workoutPlan[day];
+
+      todayTitleEl.textContent = label ? `${day} – ${label}` : day;
+      todaySubEl.textContent = info && info.quote ? info.quote : "";
+
+      exerciseListEl.innerHTML = "";
+      if (!info) return;
+
+      const mainExercises = info.exercises || [];
+      const finisherExercises = info.finisher || [];
+
+      // main block
+      mainExercises.forEach((ex, idx) => {
+        const card = createExerciseCard(day, ex, idx, false);
+        exerciseListEl.appendChild(card);
+      });
+
+      // finisher block
+      if (finisherExercises.length) {
+        const finisherHeader = document.createElement("div");
+        finisherHeader.className = "finisher-title";
+        finisherHeader.textContent = "Finisher (Optional)";
+        exerciseListEl.appendChild(finisherHeader);
+
+        finisherExercises.forEach((ex, idx) => {
+          const card = createExerciseCard(day, ex, idx, true);
+          exerciseListEl.appendChild(card);
+        });
+      }
+    }
+
+    function createExerciseCard(day, ex, index, isFinisher) {
+      const card = document.createElement("div");
+      card.className = "exercise-card";
+
+      const main = document.createElement("div");
+      main.className = "exercise-main";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "exercise-name";
+      nameEl.textContent = ex.name;
+
+      const setsEl = document.createElement("div");
+      setsEl.className = "exercise-sets";
+      setsEl.textContent = ex.setsReps || "";
+
+      const simEl = document.createElement("div");
+      simEl.className = "exercise-similar";
+      simEl.textContent = "Similar: " + (ex.similar || "—");
+
+      main.appendChild(nameEl);
+      if (ex.setsReps) main.appendChild(setsEl);
+      main.appendChild(simEl);
+
+      const actions = document.createElement("div");
+      actions.className = "exercise-actions";
+      const swapBtn = document.createElement("button");
+      swapBtn.textContent = "Swap";
+      swapBtn.addEventListener("click", () => {
+        swapExercise(day, index, isFinisher, nameEl);
+      });
+      actions.appendChild(swapBtn);
+
+      card.appendChild(main);
+      card.appendChild(actions);
+      return card;
+    }
+
+    function swapExercise(day, index, isFinisher, nameEl) {
+      const info = workoutPlan[day];
+      if (!info) return;
+      const list = isFinisher ? (info.finisher || []) : (info.exercises || []);
+      const ex = list[index];
+      if (!ex || !ex.similar) return;
+      const options = ex.similar.split(",").map((s) => s.trim()).filter(Boolean);
+      if (!options.length) return;
+      const choice = options[Math.floor(Math.random() * options.length)];
+      nameEl.textContent = choice;
+    }
+
+    function renderRecent() {
+      if (!recentCompleted.length) {
+        recentListEl.textContent =
+          'No completed days yet. Hit "Mark today as done" when you finish.';
+        return;
+      }
+      const lines = recentCompleted
+        .slice(0, 5)
+        .map((item) => `${item.when} – ${item.day} (${item.label || "No label"})`);
+      recentListEl.textContent = lines.join(" | ");
+    }
+
+    // --- Event handlers -----------------------------------------------------
+
+    daySelect.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_KEY_LASTDAY, daySelect.value);
+      renderCurrentDay();
+    });
+
+    resetExampleBtn.addEventListener("click", () => {
+      labels = { ...defaultLabels };
+      Object.keys(labelInputs).forEach((day) => {
+        labelInputs[day].value = labels[day];
+      });
+      saveLabels(labels);
+      rebuildDaySelect();
+      renderCurrentDay();
+    });
+
+    shuffleAllBtn.addEventListener("click", () => {
+      renderCurrentDay();
+    });
+
+    markDoneBtn.addEventListener("click", () => {
+      const day = daySelect.value || "Monday";
+      const label = labels[day] || defaultLabels[day] || "";
+      const now = new Date();
+      const stamp =
+        now.toLocaleDateString() +
+        " " +
+        now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      recentCompleted.unshift({ day, label, when: stamp });
+      recentCompleted = recentCompleted.slice(0, 10);
+      saveRecent(recentCompleted);
+      renderRecent();
+    });
+
+    // --- Init ---------------------------------------------------------------
+
+    rebuildDaySelect();
+
+    const storedLastDay = localStorage.getItem(STORAGE_KEY_LASTDAY);
+    const startDay =
+      storedLastDay && daysOrdered.includes(storedLastDay)
+        ? storedLastDay
+        : guessTodayDay();
+    daySelect.value = startDay;
+    renderCurrentDay();
+    renderRecent();
+  </script>
+</body>
+</html>
